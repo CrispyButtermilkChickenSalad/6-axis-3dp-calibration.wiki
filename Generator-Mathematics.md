@@ -56,7 +56,7 @@ For sparse patterns based on parallel scan lines, line spacing is derived from t
 
 For example, at 0.45 mm line width and 15% density, spacing is 3 mm. This is a simple spacing rule, not a measurement of the final material fraction. Clipping, overlaps, walls, pattern intersections, and specimen shape all affect actual material use. At zero density, sparse infill is omitted.
 
-The pattern cards use top-down diagrams to show generated layer patterns; pale strokes indicate preceding-layer directions and the stronger stroke indicates the current layer. Triangles shows its three scan directions on one layer. Cubic and gyroid show the layer-to-layer directional and phase changes used by this generator, rather than a misleading volumetric rendering.
+Sparse pattern definitions follow the descriptions in the [OrcaSlicer strength settings patterns guide](https://github.com/OrcaSlicer/OrcaSlicer/wiki/strength_settings_patterns), simplified for these primitive calibration specimens. Pattern cards use the same purple palette and show top-down toolpaths; layered patterns use subdued strokes for earlier layers and a stronger stroke for the current layer.
 
 ### Solid skin patterns
 
@@ -65,12 +65,12 @@ The pattern cards use top-down diagrams to show generated layer patterns; pale s
 
 ### Sparse patterns
 
-- **Rectilinear** lays down one set of parallel scan lines per layer. The base angle alternates by 90 degrees on the next layer; adjacent lines are connected in alternating directions.
-- **Grid** combines two scan-line sets 90 degrees apart on each layer.
-- **Triangles** combines three scan-line sets at 0, 60, and 120 degrees relative to the layer angle.
-- **Honeycomb** lays out hexagonal cells. The nominal cell radius is `2 * lineWidth / sqrt(densityPercent / 100)`. Cells are retained only when all six vertices fit within the inset specimen. This cell-size rule and whole-cell clipping make the resulting density approximate.
-- **Cubic · 3D** rotates a planar scan direction by 45 degrees per layer. It is a simple layer-to-layer directional approximation, not a 3D cubic lattice.
-- **Gyroid · 3D** offsets sampled scan lines with a sine wave. For spacing `s`, the implementation uses amplitude `0.22 * s`, wavelength `2.5 * s`, and layer phase `layerIndex * π / 3`. Sample spacing is `max(lineWidth / 2, 0.25 mm)`. Paths are clipped to the inset specimen. This is a 2D, phase-shifted wave approximation, not a true implicit gyroid surface or volumetric gyroid toolpath.
+- **Rectilinear** lays down one set of separate parallel scan lines per layer. The base angle alternates by 90 degrees on the next layer, so the line directions are perpendicular on successive layers.
+- **Grid** combines two scan-line sets 90 degrees apart on each layer. The perpendicular pair repeats on the next layer, so it does not have rectilinear's single-direction 90-degree alternation.
+- **Triangles** combines three scan-line sets at the configured base angle and 60 and 120 degrees from it. The same three directions are used on every layer; the pattern is not rotated by 90 degrees between layers.
+- **Honeycomb** tiles regular hexagons with shared edges instead of drawing each cell as a separate, overlapping loop. For density fraction `d = densityPercent / 100`, the nominal cell radius is `r = 2 * lineWidth / (sqrt(3) * d)`, based on the approximate line length per area of a hexagonal grid. Cell centers are spaced `sqrt(3) * r` horizontally and `1.5 * r` vertically, with alternate rows offset by half the horizontal pitch; vertices are rotated 30 degrees. Duplicate shared edges are removed, then each remaining edge is clipped to the rectangle or circle at the infill inset. Since the inset includes the configured infill-to-wall overlap, boundary paths reach the intended wall overlap rather than stopping at the nearest complete hexagon. The density remains approximate because of clipping and shape boundaries.
+- **Cubic · 3D** uses three scan families at 60-degree intervals from the configured base angle (45 degrees by default), creating a triangular lattice in the horizontal plane as described by OrcaSlicer. The line pitch is tripled for each family to compensate approximately for the three directions. Their phase shifts by one quarter of that pitch per layer, cycling every four layers to suggest diagonal connections between the triangle layers of a corner-down cube. This is a planar, layer-shifted approximation of OrcaSlicer's three-dimensional cubic structure, not a true volumetric cubic lattice.
+- **Gyroid · 3D** samples contours of the implicit gyroid surface `sin(X) cos(Y) + sin(Y) cos(Z) + sin(Z) cos(X) = 0` at each deposited Z height. X and Y are rotated by the configured infill angle; the gyroid cell period is `3 * lineWidth / sqrt(densityPercent / 100)`. Marching squares interpolates the zero crossings, connects adjacent contour segments, and clips them to the inset specimen. Grid sampling is limited to five million cells per generated model for safety. The density-to-period relation and discretization are approximations, but the paths follow a three-dimensional gyroid surface rather than independent sine-wave rails.
 
 The scan-line patterns are clipped against a rectangle or circular cross-section. Cylinder scan lines are chords calculated from the circle equation; their half-length at perpendicular offset `d` from the center is `sqrt(radius² - d²)`.
 
