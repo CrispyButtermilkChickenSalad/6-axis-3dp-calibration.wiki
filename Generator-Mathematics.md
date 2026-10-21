@@ -56,6 +56,8 @@ For sparse patterns based on parallel scan lines, line spacing is derived from t
 
 For example, at 0.45 mm line width and 15% density, spacing is 3 mm. This is a simple spacing rule, not a measurement of the final material fraction. Clipping, overlaps, walls, pattern intersections, and specimen shape all affect actual material use. At zero density, sparse infill is omitted.
 
+The pattern cards use top-down diagrams to show each generated layer pattern; pale strokes indicate preceding-layer directions and the stronger stroke indicates the current layer. Cubic and gyroid are shown as the actual simplified planar paths this generator creates, rather than as a misleading volumetric rendering.
+
 ### Solid skin patterns
 
 - **Monotonic** fills the interior with parallel lines at one line-width spacing. Rows alternate direction and are joined into a serpentine path to reduce separate travel moves. The direction alternates by 90 degrees on successive layers. The default base rotation is 45 degrees.
@@ -166,7 +168,7 @@ If custom start G-code is supplied, it replaces the generated start block; custo
 
 ## 11. Preview behavior
 
-The preview shows representative first, middle, and last layers rather than rendering every layer at once. The first-layer preview includes skirt and purge paths when enabled. Direction arrows and the nozzle model help explain the selected extrusion direction and tilt, but the visualization is not a simulation of firmware motion, bead shape, collision, or multi-axis kinematics. Dragging the nozzle is a preview-only interaction and does not change generated G-code.
+The preview renders every generated layer in the 3D model, subject to the generator's 2,000-layer and 500,000-move safety caps. Unselected layers are drawn as batched paths without direction arrows to limit drawing overhead; the selected layer retains path-direction arrows. The slider snaps to the representative first, middle, and last layers: the selected layer is emphasized and the rest remain visible with lower opacity. The first layer includes enabled purge and skirt paths. The nozzle model helps explain tilt, but the visualization is not a simulation of firmware motion, bead shape, collision, or multi-axis kinematics. Dragging the nozzle is a preview-only interaction and does not change generated G-code.
 
 ## 12. Validation checklist and limitations
 
