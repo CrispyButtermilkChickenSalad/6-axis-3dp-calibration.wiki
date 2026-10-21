@@ -34,7 +34,7 @@ Wall-to-wall path spacing follows the normal overlap compensation described in t
 
 `wallOverlap = layerHeight * (1 - π/4)`; `wallPathSpacing = extrusionWidth - wallOverlap`
 
-The generator uses its configured line width as `extrusionWidth`. Since `1 - π/4` is approximately 0.2146, the spacing subtracts about 21.46% of the layer height from the line width. For a 0.45 mm line width and 0.20 mm layer height, the nominal wall overlap is about 0.0429 mm and the wall-centerline pitch is about 0.4071 mm.
+The generator uses its configured line width as `extrusionWidth` (the UI default is 0.42 mm). Since `1 - π/4` is approximately 0.2146, the spacing subtracts about 21.46% of the layer height from the line width. For a 0.45 mm line width and 0.20 mm layer height, the nominal wall overlap is about 0.0429 mm and the wall-centerline pitch is about 0.4071 mm.
 
 The first wall centerline is placed half a line width inside the specimen boundary. Each following wall is placed one compensated pitch inward:
 
@@ -150,7 +150,9 @@ Choosing the nearest equivalent within limits is not a machine-specific unwind p
 
 The specimen is centered at the configured print center. The origin can be interpreted at a bed corner or at its center. For rectangular beds, the specimen bounds plus configured skirt and purge-line bounds must fit within the selected bed limits. For circular beds, the generator checks the corners of the combined rectangular extents against the bed circle; this can conservatively reject placements that might fit if their exact shapes were considered.
 
-The optional purge line is added to the first layer and has length `max(30 mm, specimen width)`. Skirt loops are also added to the first layer, offset from the specimen by the skirt distance and line width. Bed-fit checks include both. A skirt is not a brim: it does not attach to the specimen footprint.
+Pre-print priming is controlled separately from the specimen walls. The optional purge-line setting makes two parallel passes at the start of the first layer. Each pass has length `max(minimumPurgeLength, specimen width)`; the default minimum is 30 mm per pass. Their centerlines use the first-layer Slic3r-compensated pitch, so the two deposited lines overlap slightly. The passes are connected at one end as a serpentine path to limit unnecessary travel. The configurable priming extrusion multiplier defaults to 200% and applies to both purge paths and skirt paths; this is a commanded flow multiplier, not a claim that the physical line width doubles.
+
+Skirt priming is independently toggleable. Its loops are added to the first layer at the configured distance from the specimen and use the same compensated centerline spacing. Bed-fit checks include enabled purge lines and skirts. A skirt is not a brim: it does not attach to the specimen footprint.
 
 ## 10. G-code emission and print settings
 
