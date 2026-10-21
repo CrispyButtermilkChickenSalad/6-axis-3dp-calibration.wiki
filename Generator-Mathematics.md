@@ -30,15 +30,21 @@ Otherwise it receives sparse infill, unless the sparse-infill density is zero. S
 
 ## 3. Walls, infill boundary, and overlap
 
-Wall centerlines are offset inward from the specimen boundary by half a line width plus one line width for each preceding wall:
+Wall-to-wall path spacing follows the normal overlap compensation described in the [Slic3r flow math guide](https://manual.slic3r.org/advanced/flow-math). The guide assumes an overlap factor of 1, which gives:
 
-`wallInset(i) = lineWidth * (i + 0.5)`, for wall index `i` starting at zero.
+`wallOverlap = layerHeight * (1 - π/4)`; `wallPathSpacing = extrusionWidth - wallOverlap`
 
-The infill boundary is inset from the outer footprint to place infill inside the wall region while allowing the selected overlap:
+The generator uses its configured line width as `extrusionWidth`. Since `1 - π/4` is approximately 0.2146, the spacing subtracts about 21.46% of the layer height from the line width. For a 0.45 mm line width and 0.20 mm layer height, the nominal wall overlap is about 0.0429 mm and the wall-centerline pitch is about 0.4071 mm.
 
-`infillInset = max(lineWidth / 2, wallCount * lineWidth - lineWidth * overlapPercent / 100)`
+The first wall centerline is placed half a line width inside the specimen boundary. Each following wall is placed one compensated pitch inward:
 
-The overlap is a geometric offset expressed as a percentage of line width. It is not a flow-rate or volumetric overlap calculation. A zero-wall specimen still keeps at least a half-line-width inset. The selected wall count and line width are rejected if the walls cannot fit in the footprint.
+`wallInset(i) = lineWidth / 2 + i * wallPathSpacing`, for wall index `i` starting at zero.
+
+This pitch is recalculated for each layer using that layer's actual height, including the first layer and a shortened final layer. The formula is for adjacent extrusions deposited on a surface; it is not intended for free-air bridging. If the calculated pitch is not positive, generation is rejected.
+
+The separate **infill-to-wall overlap** control specifies the desired geometric overlap of solid infill with the innermost wall as a percentage of line width. If there are `N > 0` walls, their innermost centerline inset is `lineWidth / 2 + (N - 1) * wallPathSpacing`; the solid-infill boundary is positioned so its nominal first-line center is one line width minus the requested overlap from that wall centerline. A minimum half-line-width boundary inset is retained. With zero walls, the same minimum inset prevents paths from reaching the exact specimen boundary.
+
+This infill overlap control is an offset, not a flow-rate or volumetric overlap calculation. For sparse infill, the wider spacing means the actual overlap of the first scanline with a wall is not guaranteed to equal the control value. Wall count and line width are validated against the specimen footprint.
 
 Rectangular paths use straight edges. Circular walls and concentric outlines are represented by 64-segment polygons, so they are approximations of circles.
 
