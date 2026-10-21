@@ -2,6 +2,20 @@
 
 This page explains the calculations used by the primitive tilting-nozzle G-code generator. It describes the implementation as it exists in this repository; it is not a general description of every slicer or multi-axis printer.
 
+## Using the generator
+
+Open the [Primitive G-code Generator](https://crispybuttermilkchickensalad.github.io/6-axis-3dp-calibration/) in a browser. The static app has no build step or runtime dependencies.
+
+To run a local copy, serve the repository root with a static HTTP server, for example:
+
+```sh
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`. Run the generator tests with `npm test` using Node.js.
+
+The generated download name can be edited in the preview panel. Enter the name without an extension; the app appends `.gcode`.
+
 ## 1. Scope and coordinate system
 
 The generator builds a two-dimensional toolpath for each horizontal layer, then emits those paths at increasing Z heights.
@@ -165,6 +179,8 @@ At each layer it emits the configured first-layer or regular fan speed. Travel t
 Pressure advance output depends on the selected firmware dialect: Klipper `SET_PRESSURE_ADVANCE`, Marlin `M900`, RepRapFirmware `M572`, or a comment for generic mode. Firmware commands and retraction semantics vary by installation and configuration; these generated commands must be verified for the target firmware.
 
 If custom start G-code is supplied, it replaces the generated start block; custom end G-code similarly replaces the generated end block. The placeholders `[BED_TEMP]`, `[HOTEND_TEMP]`, and `[TOOL_INDEX]` are substituted. The default end block retracts if configured, raises Z, disables hotend and bed heating, turns off the part-cooling fan (`M107`), and disables motors (`M84`).
+
+The downloaded filename is user-editable; the `.gcode` extension is appended automatically.
 
 ## 11. Preview behavior
 
