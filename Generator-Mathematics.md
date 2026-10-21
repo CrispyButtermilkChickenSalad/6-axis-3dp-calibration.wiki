@@ -56,7 +56,7 @@ For sparse patterns based on parallel scan lines, line spacing is derived from t
 
 For example, at 0.45 mm line width and 15% density, spacing is 3 mm. This is a simple spacing rule, not a measurement of the final material fraction. Clipping, overlaps, walls, pattern intersections, and specimen shape all affect actual material use. At zero density, sparse infill is omitted.
 
-The pattern cards use top-down diagrams to show each generated layer pattern; pale strokes indicate preceding-layer directions and the stronger stroke indicates the current layer. Cubic and gyroid are shown as the actual simplified planar paths this generator creates, rather than as a misleading volumetric rendering.
+The pattern cards use top-down diagrams to show generated layer patterns; pale strokes indicate preceding-layer directions and the stronger stroke indicates the current layer. Triangles shows its three scan directions on one layer. Cubic and gyroid show the layer-to-layer directional and phase changes used by this generator, rather than a misleading volumetric rendering.
 
 ### Solid skin patterns
 
@@ -168,7 +168,7 @@ If custom start G-code is supplied, it replaces the generated start block; custo
 
 ## 11. Preview behavior
 
-The preview renders every generated layer in the 3D model, subject to the generator's 2,000-layer and 500,000-move safety caps. Unselected layers are drawn as batched paths without direction arrows to limit drawing overhead; the selected layer retains path-direction arrows. The slider snaps to the representative first, middle, and last layers: the selected layer is emphasized and the rest remain visible with lower opacity. The first layer includes enabled purge and skirt paths. The nozzle model helps explain tilt, but the visualization is not a simulation of firmware motion, bead shape, collision, or multi-axis kinematics. Dragging the nozzle is a preview-only interaction and does not change generated G-code.
+The slider can select any generated layer and marks the first, middle, and last layers as convenient anchors. The preview draws only the selected layer and all lower layers; higher layers are hidden, and the specimen body is shortened to the selected Z height. Lower-layer paths are batched without direction arrows and faded according to their height; the selected layer retains path-direction arrows. The first layer includes enabled purge and skirt paths. Toolpaths are colored by type by default (purge/skirt, walls, solid infill, and sparse infill), and the color-by-type option can be disabled to use one uniform path color. The nozzle model helps explain tilt, but the visualization is not a simulation of firmware motion, bead shape, collision, or multi-axis kinematics. Dragging the nozzle is a preview-only interaction and does not change generated G-code.
 
 ## 12. Validation checklist and limitations
 
