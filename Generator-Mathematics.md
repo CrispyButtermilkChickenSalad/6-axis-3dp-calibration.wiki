@@ -142,6 +142,10 @@ The selected orientation adds an offset to that heading:
 
 Absolute mode emits the selected A or B tilt axis at the configured tilt angle, independent of the segment heading and orientation offset. It does not calculate bead-relative tilt or emit C-axis heading. The chosen tilt axis must be supported by a machine with at least four axes when tilt is nonzero.
 
+### Machine axes and rotary checkboxes
+
+The **Rotary axis / rotation about** checkboxes follow the axis count. 3-axis: all unchecked and greyed out; tilt angle, orientation, angle mode and A/B/C limits are disabled, the tilt is treated as 0°, and no A, B or C words are generated. 4-axis: exactly one of A (X-axis) or B (Y-axis) can be selected; selecting one deselects the other. 5-axis: A and B are checked and locked, with an **Absolute tilt about** select. 6-axis: A, B and C are checked and locked.
+
 ### Adaptive angle
 
 Adaptive mode computes the two tilt components for each segment. Let `α` be the configured tilt angle and `φ = heading + orientationOffset`:
@@ -199,6 +203,20 @@ Print setup has a **Sample type** toggle. *Primitive samples* keeps the cube, cu
 The ISO 527-1 standard defines the general principles; the Type 1A dog-bone geometry used here is the one tabulated in ISO 527-2. ISO 180 type 1A is the Izod notched specimen. Check the current edition of each standard before using results for qualification.
 
 Because these outlines are not rectangles or circles, walls, skirt, solid and sparse infill use a polygon region. The outline is sampled into a signed-distance grid (positive inside). Walls and concentric infill are marching-squares contours of that field at the same offsets used for primitives (`lineWidth/2 + w·spacing`, then the infill inset). Straight scan lines (monotonic, rectilinear, grid, triangles, honeycomb, cubic, gyroid) are clipped to the points where the field is at least the inset deep. Simplification tolerance is 0.004 mm. The wall-count check uses the narrowest feature (neck width for tensile, remaining ligament for impact).
+
+### Orientation, count and spacing
+
+Three orientation toggles choose which specimen axis points along Z:
+
+| Orientation | Footprint (X × Y) | Build height |
+|---|---|---|
+| Flat | length × width | thickness |
+| Side (on its edge, notch facing up) | length × thickness | width |
+| Upright (on its end) | width × thickness | length |
+
+Side and upright samples are sliced at the mid-height of each layer: the specimen outline is intersected with that plane (even-odd edge crossings) giving one or more rectangles, and walls, skirt and infill use a rectangle-union region built from them. A side-orientation tensile bar therefore splits into two grip blocks above the neck width. Upright samples are tall (a 170 mm tensile bar needs roughly 850 layers) and are limited by the 2000-layer and path-count safeguards.
+
+**Number of samples** (1 to 10) and **Sample spacing** (default 4 mm) place identical footprints on a row-major grid whose rows are centred on the group. The generator tries every column count, keeps the arrangements whose group footprint (plus skirt margin and the purge line) fits the bed, including the circular-bed corner test, and picks the smallest bounding-box area. If none fit, the error states the largest count that does. The purge line sits in front of the whole group, and a single skirt surrounds the group's bounding box rather than each sample.
 
 ## 13. Validation checklist and limitations
 
