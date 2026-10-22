@@ -184,9 +184,23 @@ The downloaded filename is user-editable; the `.gcode` extension is appended aut
 
 ## 11. Preview behavior
 
-The slider can select any generated layer and marks the first, middle, and last layers as convenient anchors. The preview draws only the selected layer and all lower layers; higher layers are hidden, and the specimen body is shortened to the selected Z height. Lower-layer paths are batched without direction arrows and faded according to their height; the selected layer retains path-direction arrows. The first layer includes enabled purge and skirt paths. Toolpaths are colored by type by default (purge/skirt, walls, solid infill, and sparse infill), and the color-by-type option can be disabled to use one uniform path color. The nozzle's eight-sided tip face is inscribed in a circle whose diameter is the configured nozzle tip diameter. Its tapered body is illustrative; the preview does not simulate the nozzle hole, firmware motion, bead shape, collision, or multi-axis kinematics. Dragging the nozzle is a preview-only interaction and does not change generated G-code.
+The slider can select any generated layer and marks the first, middle, and last layers as convenient anchors. The preview draws only the selected layer and all lower layers; higher layers are hidden, and the specimen body is shortened to the selected Z height. Lower-layer paths are batched without direction arrows and faded according to their height; the selected layer retains path-direction arrows. The first layer includes enabled purge and skirt paths. Toolpaths are colored by type by default (purge/skirt, walls, solid infill, and sparse infill), and the color-by-type option can be disabled to use one uniform path color. The nozzle's eight-sided tip face is inscribed in a circle whose diameter is the configured nozzle tip diameter. Its tapered body is illustrative; the preview does not simulate the nozzle hole, firmware motion, bead shape, collision, or multi-axis kinematics. The **Simulated solid** option draws each bead as a shaded tube (dark rim, body, highlight) to resemble a slicer's solid preview and to separate overlapping same-colour walls. It is off by default and shows a warning when enabled, because drawing every bead can slow the preview and the whole page for tall or dense specimens. Dragging the nozzle is a preview-only interaction and does not change generated G-code.
 
-## 12. Validation checklist and limitations
+## 12. Mechanical samples
+
+Print setup has a **Sample type** toggle. *Primitive samples* keeps the cube, cuboid and cylinder with their geometry inputs. *Mechanical samples* offers three labelled tests whose dimensions follow the ASTM or ISO standard chosen in the **Dimension standard** list. Specimens print flat with the long axis along X and the thickness along Z, centred on the origin. The geometry inputs are replaced by the standard dimensions, and selecting a mechanical sample sets sparse infill density to 100% (so the solid pattern is used); the previous value is restored when returning to primitive samples. Density can still be changed afterwards.
+
+| Test | ASTM | ISO | Overall L × W × T (mm) | Key features |
+|---|---|---|---|---|
+| Tensile | D638 Type I | 527-2 Type 1A (general method ISO 527-1) | 165 × 19 × 3.2 / 170 × 20 × 4 | Narrow section 13 × 57 mm, shoulder R 76 mm, gauge 50 mm, grips 115 mm / narrow 10 × 80 mm, R 24 mm, gauge 75 mm, grips 115 mm |
+| Flexural | D790 | 178 | 127 × 12.7 × 3.2 / 80 × 10 × 4 | Plain bar; three-point support span 16:1 of thickness (51.2 mm / 64 mm) |
+| Impact | D256 (Izod, Notch A) | 180/1A | 63.5 × 12.7 × 3.2 / 80 × 10 × 4 | 45° V-notch, 0.25 mm tip radius, centred on the +Y edge; 2.54 mm deep (ASTM) / 2.0 mm deep (ISO) |
+
+The ISO 527-1 standard defines the general principles; the Type 1A dog-bone geometry used here is the one tabulated in ISO 527-2. ISO 180 type 1A is the Izod notched specimen. Check the current edition of each standard before using results for qualification.
+
+Because these outlines are not rectangles or circles, walls, skirt, solid and sparse infill use a polygon region. The outline is sampled into a signed-distance grid (positive inside). Walls and concentric infill are marching-squares contours of that field at the same offsets used for primitives (`lineWidth/2 + w·spacing`, then the infill inset). Straight scan lines (monotonic, rectilinear, grid, triangles, honeycomb, cubic, gyroid) are clipped to the points where the field is at least the inset deep. Simplification tolerance is 0.004 mm. The wall-count check uses the narrowest feature (neck width for tensile, remaining ligament for impact).
+
+## 13. Validation checklist and limitations
 
 The generator rejects invalid dimensions and setting ranges, unsupported shape/pattern/mode values, impossible wall fits, non-finite values, layer heights below the nozzle-tip heuristic, bed-fit failures, unsupported tilt/axis combinations, and rotary moves outside the configured A/B or tool-C limits. It also limits layer count and generated path complexity.
 
