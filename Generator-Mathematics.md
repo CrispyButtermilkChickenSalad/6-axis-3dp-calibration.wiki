@@ -144,7 +144,7 @@ Absolute mode emits the selected A or B tilt axis at the configured tilt angle, 
 
 ### Machine axes and rotary checkboxes
 
-The **Rotary axis / rotation about** checkboxes follow the axis count. 3-axis: all unchecked and greyed out; tilt angle, orientation, angle mode and A/B/C limits are disabled, the tilt is treated as 0°, and no A, B or C words are generated. 4-axis: exactly one of A (X-axis) or B (Y-axis) can be selected; selecting one deselects the other. 5-axis: A and B are checked and locked, with an **Absolute tilt about** select. 6-axis: A, B and C are checked and locked.
+The **Rotary axis / rotation about** checkboxes follow the axis count. 3-axis: all unchecked and greyed out; tilt angle, orientation, angle mode and A/B/C limits are disabled, the tilt is treated as 0°, and no A, B or C words are generated. 4-axis: exactly one of A (X-axis) or B (Y-axis) can be selected; selecting one deselects the other. 5-axis: exactly two of A, B and C are selected (default A+B); ticking a third axis replaces the older pick and unchecking is not allowed. With A+B an **Absolute tilt about** select chooses the tilt axis; with A+C or B+C the tilt axis is the remaining A or B. Limits and the C-mode select are enabled only for axes that exist. 6-axis: A, B and C are checked and locked.
 
 ### Adaptive angle
 
@@ -152,7 +152,7 @@ Adaptive mode computes the two tilt components for each segment. Let `α` be the
 
 `A = α * sin(φ)`; `B = -α * cos(φ)`
 
-The implementation requires at least five axes for adaptive mode. These equations are the generator's selected coordinate convention, not a general inverse-kinematics solution. Axis signs and physical interpretation must be checked against the printer controller and mechanism.
+For a 5-axis A+C machine the tilt axis is fixed at `A = α` and `C = wrapTo180(φ - 90°)`; for B+C it is `B = -α` and `C = wrapTo180(φ)`, so C swings the single tilt toward the bead-relative azimuth (tool or bed mode as in section 8). The implementation requires at least five axes for adaptive mode. These equations are the generator's selected coordinate convention, not a general inverse-kinematics solution. Axis signs and physical interpretation must be checked against the printer controller and mechanism.
 
 ## 8. Six-axis C rotation and limits
 
@@ -170,9 +170,9 @@ Choosing the nearest equivalent within limits is not a machine-specific unwind p
 
 The specimen is centered at the configured print center. The origin can be interpreted at a bed corner or at its center. For rectangular beds, the specimen bounds plus configured skirt and purge-line bounds must fit within the selected bed limits. For circular beds, the generator checks the corners of the combined rectangular extents against the bed circle; this can conservatively reject placements that might fit if their exact shapes were considered.
 
-Pre-print priming is controlled separately from the specimen walls. The optional purge-line setting makes two parallel passes at the start of the first layer. Each pass has length `max(minimumPurgeLength, specimen width)`; the default minimum is 30 mm per pass. Their centerlines use the first-layer Slic3r-compensated pitch, so the two deposited lines overlap slightly. The passes are connected at one end as a serpentine path to limit unnecessary travel. The configurable priming extrusion multiplier defaults to 200% and applies to both purge paths and skirt paths; this is a commanded flow multiplier, not a claim that the physical line width doubles.
+Pre-print priming is controlled separately from the specimen walls. The optional purge-line setting makes two parallel passes at the start of the first layer. Each pass has length `max(minimumPurgeLength, specimen width)`; the default minimum is 30 mm per pass. Their centerlines use the first-layer Slic3r-compensated pitch, so the two deposited lines overlap slightly. The passes are connected at one end as a serpentine path to limit unnecessary travel. The priming extrusion multiplier `m` defaults to 150% and applies to purge, skirt and brim paths. The overlap is tied to it: priming line spacing is `m * (w - h(1 - pi/4))` (the normal first-layer pitch scaled by `m`), and priming bead width is that spacing plus `h(1 - pi/4)`. The second purge line, skirt loops and brim loops all use this spacing, so a larger multiplier spaces them further apart while commanding proportionally more flow.
 
-Skirt priming is independently toggleable. Its loops are added to the first layer at the configured distance from the specimen and use the same compensated centerline spacing. Bed-fit checks include enabled purge lines and skirts. A skirt is not a brim: it does not attach to the specimen footprint.
+Skirt priming is independently toggleable. Its loops are added to the first layer at the configured distance from the specimen and use the same compensated centerline spacing. Bed-fit checks include enabled purge lines and skirts. The optional **brim** adds `N` loops against the specimen on the first layer (printed outer to inner), spaced by the priming spacing; its width is `(N - 1) * spacing + beadWidth/2` and the width and line-count fields stay linked. The skirt and purge line are offset outward by the brim width. For several samples the brim must be narrower than half the sample spacing, otherwise generation fails.
 
 ## 10. G-code emission and print settings
 
@@ -217,6 +217,10 @@ Three orientation toggles choose which specimen axis points along Z:
 Side and upright samples are sliced at the mid-height of each layer: the specimen outline is intersected with that plane (even-odd edge crossings) giving one or more rectangles, and walls, skirt and infill use a rectangle-union region built from them. A side-orientation tensile bar therefore splits into two grip blocks above the neck width. Upright samples are tall (a 170 mm tensile bar needs roughly 850 layers) and are limited by the 2000-layer and path-count safeguards.
 
 **Number of samples** (1 to 10) and **Sample spacing** (default 4 mm) place identical footprints on a row-major grid whose rows are centred on the group. The generator tries every column count, keeps the arrangements whose group footprint (plus skirt margin and the purge line) fits the bed, including the circular-bed corner test, and picks the smallest bounding-box area. If none fit, the error states the largest count that does. The purge line sits in front of the whole group, and a single skirt surrounds the group's bounding box rather than each sample.
+
+### Automatic tensile support
+
+Side-orientation tensile bars have an overhang: the neck is narrower than the grips, so it bridges the gap between them. For this case only, an **Automatic support** option (on by default) fills the space between the two grip blocks up to the neck underside. At each layer the support is the gap between the part's cross-section intervals taken at height z + interface spacing, shrunk by one line width of clearance on each side. This keeps the support clear of the part and leaves a vertical **support interface spacing** (default 0.5 mm, 0-5 mm) between the top of the support and the bridge above. Each region gets a perimeter loop plus a zigzag of ribs every ~3 mm. Supports are not available for any other specimen or orientation.
 
 ## 13. Validation checklist and limitations
 
