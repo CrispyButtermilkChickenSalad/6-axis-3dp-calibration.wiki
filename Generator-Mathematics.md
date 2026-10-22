@@ -146,6 +146,10 @@ Absolute mode emits the selected A or B tilt axis at the configured tilt angle, 
 
 The **Rotary axis / rotation about** checkboxes follow the axis count. 3-axis: all unchecked and greyed out; tilt angle, orientation, angle mode and A/B/C limits are disabled, the tilt is treated as 0°, and no A, B or C words are generated. 4-axis: exactly one of A (X-axis) or B (Y-axis) can be selected; selecting one deselects the other. 5-axis: exactly two of A, B and C are selected (default A+B); ticking a third axis replaces the older pick and unchecking is not allowed. With A+B an **Absolute tilt about** select chooses the tilt axis; with A+C or B+C the tilt axis is the remaining A or B. Limits and the C-mode select are enabled only for axes that exist. 6-axis: A, B and C are checked and locked.
 
+### Tool-centre-point assumption
+
+The emitted XYZ is the point on the part where the nozzle tip should be, and A/B/C words are pure angles. The generator does not add XYZ offsets for tilt, so the machine must have tool-centre-point control (RTCP / TCP / G43.4 or a kinematic that pivots about the nozzle tip) enabled. Without it the tip drifts as the angle changes. The G-code header and page note state this assumption.
+
 ### Adaptive angle
 
 Adaptive mode computes the two tilt components for each segment. Let `α` be the configured tilt angle and `φ = heading + orientationOffset`:
